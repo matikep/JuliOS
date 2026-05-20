@@ -1,0 +1,164 @@
+#!/bin/sh
+set -eu
+
+VERSION="0.1.0"
+DASHBOARD_DIR="${JULIOS_DASHBOARD_DIR:-/usr/share/julios/dashboard}"
+TEMPLATE_DIR="${JULIOS_TEMPLATE_DIR:-/usr/share/julios/templates/vite}"
+
+usage() {
+	cat <<'EOF'
+JuliOS CLI
+
+Usage:
+  julios version
+  julios help
+  julios new vite <name>
+  julios serve [path] [port]
+  julios dashboard [port]
+  julios audit headers <url>
+  julios audit ports <host>
+
+Notes:
+  Audit commands are for systems you own or are explicitly authorized to test.
+EOF
+}
+
+need_arg() {
+	if [ "$#" -lt 1 ] || [ -z "${1:-}" ]; then
+		printf "missing argument: %s\n" "$2" >&2
+		exit 2
+	fi
+}
+
+ensure_authorized_notice() {
+	cat <<'EOF'
+Authorization reminder:
+Use JuliOS audit commands only on systems you own, administer, or are explicitly authorized to test.
+
+EOF
+}
+
+cmd_version() {
+	cat <<EOF
+JuliOS $VERSION
+Base: Alpine Linux
+Focus: web development + authorized web audit
+EOF
+}
+
+cmd_new_vite() {
+	need_arg "${1:-}" "project name"
+	name="$1"
+
+	case "$name" in
+		*/*|.*|"")
+			printf "invalid project name: %s\n" "$name" >&2
+			exit 2
+			;;
+	esac
+
+	if [ -e "$name" ]; then
+		printf "path already exists: %s\n" "$name" >&2
+		exit 1
+	fi
+
+	mkdir -p "$name"
+	cp -a "$TEMPLATE_DIR"/. "$name"/
+
+	if command -v sed >/dev/null 2>&1; then
+		for file in "$name/package.json" "$name/index.html"; do
+			tmp_file="${file}.tmp"
+			sed "s/__JULIOS_APP_NAME__/$name/g" "$file" > "$tmp_file"
+			mv "$tmp_file" "$file"
+		done
+	fi
+
+	cat <<EOF
+Created $name
+
+Next:
+  cd $name
+  npm install
+  julios serve
+EOF
+}
+
+cmd_serve() {
+	path="${1:-.}"
+	port="${2:-8080}"
+
+	if [ ! -d "$path" ]; then
+		printf "not a directory: %s\n" "$path" >&2
+		exit 1
+	fi
+
+	cd "$path"
+
+	if [ -f package.json ] && command -v npm >/dev/null 2>&1; then
+		printf "Starting npm dev server on 0.0.0.0:%s\n" "$port"
+		exec npm run dev -- --host 0.0.0.0 --port "$port"
+	fi
+
+	printf "Serving %s on 0.0.0.0:%s\n" "$(pwd)" "$port"
+	exec python3 -m http.server "$port" --bind 0.0.0.0
+}
+
+cmd_dashboard() {
+	port="${1:-7070}"
+	printf "Starting JuliOS dashboard on http://0.0.0.0:%s\n" "$port"
+	cd "$DASHBOARD_DIR"
+	exec python3 -m http.server "$port" --bind 0.0.0.0
+}
+
+cmd_audit_headers() {
+	need_arg "${1:-}" "url"
+	ensure_authorized_notice
+	exec curl -k -L -I --max-time 20 "$1"
+}
+
+cmd_audit_ports() {
+	need_arg "${1:-}" "host"
+	ensure_authorized_notice
+	exec nmap -Pn --top-ports 100 --reason "$1"
+}
+
+cmd_audit() {
+	sub="${1:-}"
+	shift || true
+
+	case "$sub" in
+		headers) cmd_audit_headers "$@" ;;
+		ports) cmd_audit_ports "$@" ;;
+		""|help|-h|--help)
+			cat <<'EOF'
+Usage:
+  julios audit headers <url>
+  julios audit ports <host>
+EOF
+			;;
+		*)
+			printf "unknown audit command: %s\n" "$sub" >&2
+			exit 2
+			;;
+	esac
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+	version|-v|--version) cmd_version ;;
+	help|-h|--help) usage ;;
+	new)
+		sub="${1:-}"
+		shift || true
+		case "$sub" in
+			vite) cmd_new_vite "$@" ;;
+			*) printf "usage: julios new vite <name>\n" >&2; exit 2 ;;
+		esac
+		;;
+	serve) cmd_serve "$@" ;;
+	dashboard) cmd_dashboard "$@" ;;
+	audit) cmd_audit "$@" ;;
+	*) printf "unknown command: %s\n\n" "$cmd" >&2; usage >&2; exit 2 ;;
+esac

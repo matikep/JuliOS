@@ -1,0 +1,85 @@
+# JuliOS Alpine package manifest
+#
+# This is the desired package set for the first prototype. The build profile
+# may need to skip unavailable packages depending on the Alpine release.
+
+# Base system
+alpine-base
+linux-lts
+linux-firmware-none
+syslinux
+# syslinux is x86_64-only and should be skipped for aarch64 builds.
+e2fsprogs
+dosfstools
+parted
+
+# Shell and terminal workflow
+zsh
+bash
+tmux
+neovim
+git
+openssh
+curl
+wget
+rsync
+ca-certificates
+less
+tree
+file
+which
+sudo
+shadow
+unzip
+
+# Text and data tools
+jq
+yq-go
+ripgrep
+fd
+fzf
+bat
+delta
+coreutils
+findutils
+grep
+sed
+gawk
+diffutils
+
+# Networking
+networkmanager
+networkmanager-cli
+dhcpcd
+bind-tools
+iproute2
+iputils
+tcpdump
+whois
+traceroute
+netcat-openbsd
+openssl
+
+# Web development
+nodejs
+npm
+python3
+py3-pip
+pipx
+go
+sqlite
+sqlite-dev
+postgresql16-client
+redis
+
+# Web audit and authorized pentesting in the base ISO
+nmap
+httpie
+nikto
+ffuf
+
+# Browser/testing candidates for later image profiles
+# chromium
+# firefox
+# xvfb
+# zaproxy

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JuliOS Dashboard</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">JuliOS</p>
+          <h1>Web Dev + Authorized Audit</h1>
+        </div>
+        <div class="status">Local Lab</div>
+      </header>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Create</h2>
+          <p>Start a Vite app from the JuliOS template.</p>
+          <code>julios new vite my-app</code>
+        </article>
+
+        <article class="card">
+          <h2>Serve</h2>
+          <p>Run static files or a package.json dev server.</p>
+          <code>julios serve . 8080</code>
+        </article>
+
+        <article class="card">
+          <h2>Headers</h2>
+          <p>Inspect response headers for authorized targets.</p>
+          <code>julios audit headers https://example.test</code>
+        </article>
+
+        <article class="card">
+          <h2>Ports</h2>
+          <p>Check common exposed ports within your approved scope.</p>
+          <code>julios audit ports 192.168.1.10</code>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

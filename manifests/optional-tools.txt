@@ -1,0 +1,25 @@
+# JuliOS optional tools
+#
+# These are intentionally kept outside the base Alpine ISO until we choose
+# packaging/install methods and confirm image size impact.
+
+# JS/runtime tools
+pnpm
+bun
+
+# Python tooling
+uv
+
+# Web audit tools missing from Alpine 3.20 package repos
+sqlmap
+whatweb
+wpscan
+wapiti
+testssl.sh
+
+# Heavy browser/security tools
+chromium
+firefox
+zaproxy
+playwright
+
